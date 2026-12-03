@@ -1,4 +1,6 @@
 
+%%writefile app.py
+
 import streamlit as st
 import pandas as pd
 from google import genai
@@ -146,87 +148,61 @@ user_input = st.text_area(
     height=180
 )
 
-# DEMO RESPONSES
-def demo_response(task):
-    responses = {
-        "Sales Analysis": """
-### Sales Analysis
 
-- Total units sold: 215
-- Best-selling product: Mouse (75 units)
-- Second best-selling product: Headphones (60 units)
-- Lowest sales: Monitor (15 units)
+def demo_technique_response(technique, task, user_input):
 
-**Business Insight:** Maintain sufficient stock for products
-with high customer demand.
-""",
+    examples = {
+        "Zero-Shot":
+            f"Task: {task}. Analyze the retail information and identify the main business trends, important findings and recommended actions.",
 
-        "Inventory Management": """
-### Inventory Analysis
+        "One-Shot":
+            f"Example: A product with high sales needs sufficient stock. Now analyze this retail task: {task}. Identify the main finding and suggest one business action.",
 
-- Keyboard has only 3 units remaining.
-- Monitor has only 2 units remaining.
-- Laptop has 5 units remaining.
+        "Few-Shot":
+            f"Examples: High sales indicate demand. Low stock indicates replenishment needs. Low sales may require promotion. Apply these examples to {task} and provide findings and recommendations.",
 
-**Business Insight:** Keyboard and Monitor require immediate
-stock monitoring and possible replenishment.
-""",
+        "Role-Based":
+            f"As a retail business analyst, examine {task}. Identify sales patterns, inventory concerns and practical business recommendations.",
 
-        "Customer Feedback Analysis": """
-### Customer Feedback Analysis
+        "Persona":
+            f"As an experienced retail consultant, provide a business-focused analysis of {task}. Explain the findings in simple language and suggest improvements.",
 
-- Identify positive and negative feedback.
-- Group repeated customer complaints.
-- Identify areas for product improvement.
+        "Contextual":
+            f"Context: A retail store wants to improve customer satisfaction, sales and inventory planning. Analyze {task} using this business context and recommend suitable actions.",
 
-**Business Insight:** Customer feedback can help improve
-product quality and customer satisfaction.
-""",
+        "Instruction-Based":
+            f"Analyze {task}. First identify the important data, then list three findings, and finally provide two actionable business recommendations.",
 
-        "Product Recommendation": """
-### Product Recommendations
+        "Chain-of-Thought":
+            f"Analyze {task} by identifying the relevant factors, summarizing the key findings and giving a concise explanation for your recommendations.",
 
-- Mouse has the highest sales.
-- Headphones are also popular.
-- Consider product availability before recommending items.
+        "Comparative":
+            f"Compare the important retail factors in {task}. Identify differences, advantages, disadvantages and the most important business priority.",
 
-**Business Insight:** Recommend popular products while
-considering customer demand and stock.
-""",
+        "Constraint-Based":
+            f"Analyze {task} using simple language. Give exactly three key findings and two practical recommendations. Keep the response concise.",
 
-        "Business Insights": """
-### Business Insights
+        "Structured Output":
+            f"Present the analysis of {task} using the headings: Overview, Key Findings, Business Risks and Recommendations.",
 
-- Mouse is the top-selling product.
-- Keyboard and Monitor have low stock.
-- Sales and inventory should be monitored together.
+        "Negative":
+            f"Analyze {task}. Avoid unsupported assumptions, irrelevant information and repetitive statements. Focus only on useful retail findings.",
 
-**Business Insight:** Use sales trends and stock levels
-to support better business decisions.
-"""
+        "Prompt Chaining":
+            f"Step 1: Identify important retail information for {task}. Step 2: Interpret the findings. Step 3: Suggest business improvements.",
+
+        "Iterative":
+            f"First provide an initial analysis of {task}. Then identify what additional information would improve the analysis and suggest a refined recommendation.",
+
+        "Template-Based":
+            f"Retail Task: {task}\nObjective: Analyze the supplied information.\nFindings: Identify important patterns.\nAction: Suggest business improvements."
     }
 
-    return responses[task]
-
-
-def get_response(technique, task, user_input):
-    if mode == "Demo Mode":
-        return demo_response(task)
-
-    prompt = generate_prompt(
-        technique,
-        f"Retail task: {task}\n\n{user_input}"
+    return (
+        f"Technique: {technique}\n\n"
+        f"{examples[technique]}\n\n"
+        f"Retail Information:\n{user_input}"
     )
-
-    client = genai.Client(api_key=api_key)
-
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt
-    )
-
-    return response.text
-
 
 # GENERATE AI RESPONSE
 if st.button("🚀 Generate AI Response", use_container_width=True):
@@ -272,13 +248,14 @@ if st.button("🚀 Generate AI Response", use_container_width=True):
             st.error(f"Something went wrong: {e}")
 
 
+
 # PROMPT COMPARISON
 st.divider()
 st.header("🔍 Prompt Comparison")
 
 st.write(
-    "Compare two prompt engineering techniques "
-    "using the same retail information."
+    "Compare how different prompt engineering techniques "
+    "generate responses for the same retail information."
 )
 
 col1, col2 = st.columns(2)
@@ -298,7 +275,6 @@ with col2:
         key="technique2"
     )
 
-
 if st.button("Compare Prompts", use_container_width=True):
 
     if not user_input.strip():
@@ -314,79 +290,76 @@ if st.button("Compare Prompts", use_container_width=True):
         try:
             with st.spinner("Comparing prompt techniques..."):
 
-                response1 = get_response(
-                    technique1, task, user_input
-                )
+                if mode == "Demo Mode":
+                    response1 = demo_technique_response(
+                        technique1, task, user_input
+                    )
 
-                response2 = get_response(
-                    technique2, task, user_input
-                )
+                    response2 = demo_technique_response(
+                        technique2, task, user_input
+                    )
 
-            if mode == "Demo Mode":
-                st.info(
-                    "Demo comparison: These are illustrative sample "
-                    "responses, not live technique comparisons."
-                )
+                    st.info(
+                        "Demo Mode: These are illustrative technique "
+                        "examples, not live AI-generated responses."
+                    )
 
+                else:
+                    response1 = get_response(
+                        technique1, task, user_input
+                    )
+
+                    response2 = get_response(
+                        technique2, task, user_input
+                    )
+
+            # DISPLAY RESPONSES
             col1, col2 = st.columns(2)
 
             with col1:
                 st.subheader(technique1)
-                st.markdown(response1)
+                st.write(response1)
 
             with col2:
                 st.subheader(technique2)
-                st.markdown(response2)
+                st.write(response2)
 
-            # COMPARISON TABLE
+            # WORD COUNT
             words1 = len(response1.split())
             words2 = len(response2.split())
 
+            # COMPARISON TABLE
             comparison = pd.DataFrame({
-                "Technique": [technique1, technique2],
-                "Response Words": [words1, words2]
+                "Prompt Technique": [technique1, technique2],
+                "Response Word Count": [words1, words2]
             })
 
+            st.divider()
             st.subheader("📊 Comparison Summary")
+
             st.dataframe(
                 comparison,
                 use_container_width=True,
                 hide_index=True
             )
 
-            # WORD COUNT GRAPH
-            st.subheader("📈 Response Length Comparison")
+            # DYNAMIC GRAPH
+            st.subheader("📈 Response Word Count Comparison")
 
             st.bar_chart(
-                comparison.set_index("Technique"),
-                x_label="Prompt Technique",
+                comparison.set_index("Prompt Technique"),
+                y="Response Word Count",
                 y_label="Number of Words"
             )
 
             st.caption(
-                "This graph compares response length, "
-                "not response accuracy or quality."
+                "Word counts are calculated from the two displayed "
+                "responses. Response length does not indicate accuracy."
             )
-
-            with st.expander("View Generated Prompts"):
-                st.write("First Technique")
-                st.code(
-                    generate_prompt(
-                        technique1,
-                        f"Retail task: {task}\n\n{user_input}"
-                    )
-                )
-
-                st.write("Second Technique")
-                st.code(
-                    generate_prompt(
-                        technique2,
-                        f"Retail task: {task}\n\n{user_input}"
-                    )
-                )
 
         except Exception as e:
             st.error(f"Comparison failed: {e}")
+
 
 
 st.divider()
