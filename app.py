@@ -1,8 +1,10 @@
 
 import streamlit as st
+import pandas as pd
 from google import genai
 from prompt_engine import generate_prompt
 
+# PAGE CONFIGURATION
 st.set_page_config(
     page_title="Retail Intelligence Copilot",
     page_icon="🛍️",
@@ -34,15 +36,87 @@ if mode == "Gemini AI Mode":
         type="password"
     ).strip()
 
+# RETAIL SAMPLE DATA
+data = {
+    "Product": [
+        "Laptop", "Headphones", "Keyboard",
+        "Mouse", "Monitor"
+    ],
+    "Units Sold": [25, 60, 40, 75, 15],
+    "Stock": [5, 10, 3, 20, 2]
+}
+
+df = pd.DataFrame(data)
+
+# RETAIL DASHBOARD
+st.divider()
+st.header("📊 Retail Data Dashboard")
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric("Total Units Sold", int(df["Units Sold"].sum()))
+
+with col2:
+    st.metric("Total Available Stock", int(df["Stock"].sum()))
+
+with col3:
+    st.metric("Products", len(df))
+
+# SALES GRAPH
+st.subheader("📈 Product Sales Analysis")
+
+st.bar_chart(
+    df.set_index("Product")["Units Sold"],
+    x_label="Product",
+    y_label="Units Sold"
+)
+
+# INVENTORY TABLE
+st.subheader("📦 Inventory Management")
+
+inventory = df.copy()
+
+inventory["Stock Status"] = inventory["Stock"].apply(
+    lambda x: "Low Stock" if x <= 5 else "Available"
+)
+
+st.dataframe(inventory, use_container_width=True)
+
+st.caption(
+    "Low-stock products are highlighted by their stock status."
+)
+
+# PROMPT TECHNIQUES
 techniques = [
-    "Zero-Shot", "One-Shot", "Few-Shot",
-    "Role-Based", "Persona", "Contextual",
-    "Instruction-Based", "Chain-of-Thought",
-    "Comparative", "Constraint-Based",
-    "Structured Output", "Negative",
-    "Prompt Chaining", "Iterative",
+    "Zero-Shot",
+    "One-Shot",
+    "Few-Shot",
+    "Role-Based",
+    "Persona",
+    "Contextual",
+    "Instruction-Based",
+    "Chain-of-Thought",
+    "Comparative",
+    "Constraint-Based",
+    "Structured Output",
+    "Negative",
+    "Prompt Chaining",
+    "Iterative",
     "Template-Based"
 ]
+
+# RETAIL TASKS
+tasks = [
+    "Sales Analysis",
+    "Customer Feedback Analysis",
+    "Inventory Management",
+    "Product Recommendation",
+    "Business Insights"
+]
+
+st.divider()
+st.header("🤖 AI Prompt Engineering Assistant")
 
 col1, col2 = st.columns(2)
 
@@ -55,13 +129,7 @@ with col1:
 with col2:
     task = st.selectbox(
         "Select Retail Task",
-        [
-            "Sales Analysis",
-            "Customer Feedback Analysis",
-            "Inventory Management",
-            "Product Recommendation",
-            "Business Insights"
-        ]
+        tasks
     )
 
 default_data = """Product       Units Sold    Stock
@@ -78,121 +146,131 @@ user_input = st.text_area(
     height=180
 )
 
-# SAMPLE DEMO RESPONSES
+# DEMO RESPONSES
 def demo_response(task):
     responses = {
         "Sales Analysis": """
-        **Sales Analysis – Sample Demonstration**
+### Sales Analysis
 
-        - Total units sold: 215
-        - Best-selling product: Mouse (75 units)
-        - Second best-selling product: Headphones (60 units)
-        - Lowest sales: Monitor (15 units)
+- Total units sold: 215
+- Best-selling product: Mouse (75 units)
+- Second best-selling product: Headphones (60 units)
+- Lowest sales: Monitor (15 units)
 
-        **Business Insight:** Focus on maintaining sufficient stock
-        for high-demand products.
-        """,
+**Business Insight:** Maintain sufficient stock for products
+with high customer demand.
+""",
 
         "Inventory Management": """
-        **Inventory Analysis – Sample Demonstration**
+### Inventory Analysis
 
-        - Keyboard: Only 3 units in stock.
-        - Monitor: Only 2 units in stock.
-        - Laptop: 5 units in stock.
+- Keyboard has only 3 units remaining.
+- Monitor has only 2 units remaining.
+- Laptop has 5 units remaining.
 
-        **Business Insight:** Keyboard and Monitor need urgent
-        stock monitoring and possible replenishment.
-        """,
+**Business Insight:** Keyboard and Monitor require immediate
+stock monitoring and possible replenishment.
+""",
 
         "Customer Feedback Analysis": """
-        **Customer Feedback – Sample Demonstration**
+### Customer Feedback Analysis
 
-        - Identify repeated customer complaints.
-        - Group feedback into positive and negative categories.
-        - Identify common product improvement areas.
+- Identify positive and negative feedback.
+- Group repeated customer complaints.
+- Identify areas for product improvement.
 
-        **Business Insight:** Use customer feedback to improve
-        product quality and customer satisfaction.
-        """,
+**Business Insight:** Customer feedback can help improve
+product quality and customer satisfaction.
+""",
 
         "Product Recommendation": """
-        **Product Recommendation – Sample Demonstration**
+### Product Recommendations
 
-        - Recommend popular products based on sales.
-        - Mouse and Headphones show strong demand.
-        - Consider customer preferences and product availability.
+- Mouse has the highest sales.
+- Headphones are also popular.
+- Consider product availability before recommending items.
 
-        **Business Insight:** Promote popular products while
-        monitoring available stock.
-        """,
+**Business Insight:** Recommend popular products while
+considering customer demand and stock.
+""",
 
         "Business Insights": """
-        **Business Insights – Sample Demonstration**
+### Business Insights
 
-        - Mouse has the highest sales.
-        - Keyboard and Monitor have low stock.
-        - Demand and inventory should be monitored together.
+- Mouse is the top-selling product.
+- Keyboard and Monitor have low stock.
+- Sales and inventory should be monitored together.
 
-        **Business Insight:** Use sales trends and stock levels
-        to support better business decisions.
-        """
+**Business Insight:** Use sales trends and stock levels
+to support better business decisions.
+"""
     }
 
-    return responses.get(task, "Sample retail analysis.")
+    return responses[task]
 
-# GENERATE RESPONSE
+
+def get_response(technique, task, user_input):
+    if mode == "Demo Mode":
+        return demo_response(task)
+
+    prompt = generate_prompt(
+        technique,
+        f"Retail task: {task}\n\n{user_input}"
+    )
+
+    client = genai.Client(api_key=api_key)
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt
+    )
+
+    return response.text
+
+
+# GENERATE AI RESPONSE
 if st.button("🚀 Generate AI Response", use_container_width=True):
 
     if not user_input.strip():
         st.warning("Please enter retail information.")
 
-    elif mode == "Demo Mode":
-        st.success("Demo response generated!")
-        st.info(
-            "This is a predefined sample response, "
-            "not a live Gemini AI response."
-        )
-        st.subheader("📊 Demonstration Result")
-        st.markdown(demo_response(task))
-
-        prompt = generate_prompt(
-            technique,
-            f"Retail task: {task}\n\n{user_input}"
-        )
-
-        with st.expander("View Generated Prompt"):
-            st.code(prompt)
-
-        with st.expander("View Selected Technique"):
-            st.write(technique)
-
-    elif not api_key:
+    elif mode == "Gemini AI Mode" and not api_key:
         st.warning("Please enter your Gemini API key.")
 
     else:
         try:
-            client = genai.Client(api_key=api_key)
+            with st.spinner("Generating response..."):
+                result = get_response(
+                    technique,
+                    task,
+                    user_input
+                )
+
+            st.success("Response generated successfully!")
+
+            if mode == "Demo Mode":
+                st.info(
+                    "Demo Mode: This is a predefined sample response, "
+                    "not a live AI-generated answer."
+                )
+
+            st.subheader("📋 AI Generated Response")
+            st.markdown(result)
 
             prompt = generate_prompt(
                 technique,
                 f"Retail task: {task}\n\n{user_input}"
             )
 
-            with st.spinner("AI is analyzing your request..."):
-                response = client.models.generate_content(
-                    model="gemini-2.5-flash",
-                    contents=prompt
-                )
-
-            st.success("Analysis completed!")
-            st.subheader("📊 AI Generated Response")
-            st.write(response.text)
-
             with st.expander("View Generated Prompt"):
                 st.code(prompt)
 
+            with st.expander("View Selected Technique"):
+                st.write(technique)
+
         except Exception as e:
             st.error(f"Something went wrong: {e}")
+
 
 # PROMPT COMPARISON
 st.divider()
@@ -200,7 +278,7 @@ st.header("🔍 Prompt Comparison")
 
 st.write(
     "Compare two prompt engineering techniques "
-    "using the same retail data."
+    "using the same retail information."
 )
 
 col1, col2 = st.columns(2)
@@ -220,77 +298,99 @@ with col2:
         key="technique2"
     )
 
+
 if st.button("Compare Prompts", use_container_width=True):
 
     if not user_input.strip():
-        st.warning("Please enter retail data.")
+        st.warning("Please enter retail information.")
 
     elif technique1 == technique2:
-        st.warning("Select two different techniques.")
+        st.warning("Please select two different techniques.")
 
-    elif mode == "Demo Mode":
-        st.info(
-            "Demo comparison uses illustrative sample responses, "
-            "not live AI-generated comparisons."
-        )
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-            st.subheader(technique1)
-            st.markdown(demo_response(task))
-
-        with col2:
-            st.subheader(technique2)
-            st.markdown(demo_response(task))
-
-        st.caption(
-            "For a real comparison of technique outputs, "
-            "use Gemini AI Mode."
-        )
-
-    elif not api_key:
+    elif mode == "Gemini AI Mode" and not api_key:
         st.warning("Please enter your Gemini API key.")
 
     else:
         try:
-            client = genai.Client(api_key=api_key)
-
-            prompt1 = generate_prompt(
-                technique1,
-                f"Retail task: {task}\n\n{user_input}"
-            )
-
-            prompt2 = generate_prompt(
-                technique2,
-                f"Retail task: {task}\n\n{user_input}"
-            )
-
             with st.spinner("Comparing prompt techniques..."):
-                response1 = client.models.generate_content(
-                    model="gemini-2.5-flash",
-                    contents=prompt1
+
+                response1 = get_response(
+                    technique1, task, user_input
                 )
 
-                response2 = client.models.generate_content(
-                    model="gemini-2.5-flash",
-                    contents=prompt2
+                response2 = get_response(
+                    technique2, task, user_input
+                )
+
+            if mode == "Demo Mode":
+                st.info(
+                    "Demo comparison: These are illustrative sample "
+                    "responses, not live technique comparisons."
                 )
 
             col1, col2 = st.columns(2)
 
             with col1:
                 st.subheader(technique1)
-                st.write(response1.text)
+                st.markdown(response1)
 
             with col2:
                 st.subheader(technique2)
-                st.write(response2.text)
+                st.markdown(response2)
+
+            # COMPARISON TABLE
+            words1 = len(response1.split())
+            words2 = len(response2.split())
+
+            comparison = pd.DataFrame({
+                "Technique": [technique1, technique2],
+                "Response Words": [words1, words2]
+            })
+
+            st.subheader("📊 Comparison Summary")
+            st.dataframe(
+                comparison,
+                use_container_width=True,
+                hide_index=True
+            )
+
+            # WORD COUNT GRAPH
+            st.subheader("📈 Response Length Comparison")
+
+            st.bar_chart(
+                comparison.set_index("Technique"),
+                x_label="Prompt Technique",
+                y_label="Number of Words"
+            )
+
+            st.caption(
+                "This graph compares response length, "
+                "not response accuracy or quality."
+            )
+
+            with st.expander("View Generated Prompts"):
+                st.write("First Technique")
+                st.code(
+                    generate_prompt(
+                        technique1,
+                        f"Retail task: {task}\n\n{user_input}"
+                    )
+                )
+
+                st.write("Second Technique")
+                st.code(
+                    generate_prompt(
+                        technique2,
+                        f"Retail task: {task}\n\n{user_input}"
+                    )
+                )
 
         except Exception as e:
             st.error(f"Comparison failed: {e}")
 
+
 st.divider()
+
 st.caption(
     "Retail Intelligence Copilot | Prompt Engineering Mini Project"
 )
