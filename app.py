@@ -246,6 +246,28 @@ if st.button("🚀 Generate AI Response", use_container_width=True):
             st.error(f"Something went wrong: {e}")
 
 
+def get_response(technique, task, user_input):
+
+    if mode == "Demo Mode":
+        return demo_technique_response(
+            technique, task, user_input
+        )
+
+    prompt = generate_prompt(
+        technique,
+        f"Retail Task: {task}\n\n{user_input}"
+    )
+
+    client = genai.Client(api_key=api_key)
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt
+    )
+
+    return response.text
+
+
 
 # PROMPT COMPARISON
 st.divider()
