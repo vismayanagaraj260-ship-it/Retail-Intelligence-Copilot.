@@ -202,6 +202,32 @@ def demo_technique_response(technique, task, user_input):
         f"Retail Information:\n{user_input}"
     )
 
+
+
+def get_response(technique, task, user_input):
+    """Return a demo sample or a live Gemini response."""
+    if mode == "Demo Mode":
+        return demo_technique_response(technique, task, user_input)
+
+    if not api_key:
+        raise ValueError("Please enter your Gemini API key.")
+
+    prompt = generate_prompt(
+        technique,
+        f"Retail task: {task}\\n\\n{user_input}"
+    )
+
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt
+    )
+
+    if not response.text:
+        raise ValueError("Gemini returned an empty response. Please try again.")
+
+    return response.text
+
 # GENERATE AI RESPONSE
 if st.button("🚀 Generate AI Response", use_container_width=True):
 
@@ -244,28 +270,6 @@ if st.button("🚀 Generate AI Response", use_container_width=True):
 
         except Exception as e:
             st.error(f"Something went wrong: {e}")
-
-
-def get_response(technique, task, user_input):
-
-    if mode == "Demo Mode":
-        return demo_technique_response(
-            technique, task, user_input
-        )
-
-    prompt = generate_prompt(
-        technique,
-        f"Retail Task: {task}\n\n{user_input}"
-    )
-
-    client = genai.Client(api_key=api_key)
-
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt
-    )
-
-    return response.text
 
 
 
