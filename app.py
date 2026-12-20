@@ -161,6 +161,65 @@ st.caption(
 )
 
 
+# INTERACTIVE PRODUCT ANALYSIS
+st.divider()
+st.header("🔎 Interactive Product Analysis")
+
+st.write(
+    "Select a product to explore its sales performance "
+    "and current inventory."
+)
+
+selected_product = st.selectbox(
+    "Choose a Product",
+    df["Product"].tolist(),
+    key="product_analysis"
+)
+
+product_data = df[df["Product"] == selected_product].iloc[0]
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric(
+        "Units Sold",
+        int(product_data["Units Sold"])
+    )
+
+with col2:
+    st.metric(
+        "Available Stock",
+        int(product_data["Stock"])
+    )
+
+with col3:
+    st.metric(
+        "Stock Status",
+        "Low Stock" if product_data["Stock"] <= 5
+        else "Available"
+    )
+
+st.subheader("📌 Product Insights")
+
+st.write(
+    f"**{selected_product}** has sold "
+    f"**{product_data['Units Sold']} units** "
+    f"and currently has **{product_data['Stock']} units** "
+    f"in stock."
+)
+
+if product_data["Stock"] <= 5:
+    st.warning(
+        "Inventory attention required: consider reviewing "
+        "the replenishment priority for this product."
+    )
+else:
+    st.success(
+        "Current stock is above the low-stock threshold."
+    )
+
+
+
 # PROMPT TECHNIQUES
 techniques = [
     "Zero-Shot",
