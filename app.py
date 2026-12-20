@@ -4,95 +4,231 @@ import pandas as pd
 from google import genai
 from prompt_engine import generate_prompt
 
-# ==========================================
+# ==================================================
 # PAGE CONFIGURATION
-# ==========================================
+# ==================================================
 
 st.set_page_config(
     page_title="Retail Intelligence Copilot",
     page_icon="🛍️",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# ==========================================
-# CUSTOM DESIGN
-# ==========================================
+# ==================================================
+# PROFESSIONAL UI DESIGN
+# ==================================================
 
 st.markdown("""
 <style>
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
+
 .stApp {
     background-color: #F4F7FA;
-    color: #263445;
+    color: #243449;
 }
 
 section[data-testid="stSidebar"] {
     background-color: #142B49;
+    border-right: 1px solid #243F5F;
 }
 
 section[data-testid="stSidebar"] * {
-    color: white !important;
+    color: #FFFFFF !important;
 }
 
-h1, h2, h3 {
+section[data-testid="stSidebar"] div[role="radiogroup"] {
+    gap: 12px;
+}
+
+section[data-testid="stSidebar"] label {
+    padding: 8px 10px;
+    border-radius: 8px;
+}
+
+.main-header {
+    background: #142B49;
+    padding: 30px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    border: 1px solid #294765;
+}
+
+.main-header h1 {
+    color: #FFFFFF !important;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.main-header p {
+    color: #C4D8E9;
+    margin-top: 9px;
+    font-size: 14px;
+}
+
+.section-label {
+    color: #16A6A1;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 5px;
+}
+
+.section-title {
     color: #142B49;
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.section-description {
+    color: #66788A;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.metric-card {
+    background: #FFFFFF;
+    border: 1px solid #DFE7EF;
+    border-radius: 14px;
+    padding: 20px;
+    min-height: 130px;
+    box-shadow: 0 3px 12px rgba(20,43,73,0.04);
+}
+
+.metric-title {
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.metric-value {
+    color: #142B49;
+    font-size: 27px;
+    font-weight: 800;
+    margin-top: 12px;
+}
+
+.metric-note {
+    color: #16A6A1;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.info-card {
+    background: #FFFFFF;
+    border: 1px solid #DFE7EF;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 12px;
 }
 
 div[data-testid="stMetric"] {
-    background-color: white;
-    border: 1px solid #DCE4EC;
-    padding: 18px;
+    background: #FFFFFF;
+    border: 1px solid #DFE7EF;
     border-radius: 12px;
+    padding: 16px;
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #718096;
 }
 
 .stButton > button {
-    background-color: #16A6A1;
+    background: #16A6A1;
     color: white;
     border: none;
-    border-radius: 8px;
-    font-weight: bold;
+    border-radius: 9px;
+    padding: 10px 18px;
+    font-weight: 700;
 }
 
 .stButton > button:hover {
-    background-color: #128782;
+    background: #128782;
     color: white;
+    border: none;
+}
+
+div[data-baseweb="select"] > div {
+    border-radius: 9px;
+}
+
+.stTextArea textarea {
+    border-radius: 10px;
+}
+
+div[data-testid="stDataFrame"] {
+    border: 1px solid #DFE7EF;
+    border-radius: 12px;
+}
+
+hr {
+    border-color: #E1E8EF;
+}
+
+.footer {
+    text-align: center;
+    color: #8291A2;
+    font-size: 12px;
+    padding: 20px;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
-# ==========================================
-# SIDEBAR NAVIGATION
-# ==========================================
+
+# ==================================================
+# SIDEBAR
+# ==================================================
 
 with st.sidebar:
 
-    st.title("🛍️ Retail Copilot")
-    st.caption("AI-Powered Retail Analytics")
+    st.markdown("""
+    <div style="padding:12px 0 20px 0;">
+        <h2 style="color:white;margin-bottom:4px;">
+            🛍️ Retail Copilot
+        </h2>
+        <p style="color:#B9D5E5;font-size:12px;">
+            INTELLIGENT RETAIL ANALYTICS
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.divider()
 
+    st.markdown("### NAVIGATION")
+
     page = st.radio(
-        "NAVIGATION",
+        "Choose a section",
         [
             "Dashboard",
             "Product Analysis",
             "Prompt Assistant",
             "Prompt Comparison"
-        ]
+        ],
+        label_visibility="collapsed"
     )
 
     st.divider()
 
-    st.subheader("Application Mode")
+    st.markdown("### APPLICATION MODE")
 
     mode = st.radio(
-        "Select Mode",
-        ["Demo Mode", "Gemini AI Mode"]
+        "Choose mode",
+        ["Demo Mode", "Gemini AI Mode"],
+        label_visibility="collapsed"
     )
 
     api_key = ""
 
     if mode == "Gemini AI Mode":
+
         api_key = st.text_input(
             "Gemini API Key",
             type="password"
@@ -100,37 +236,27 @@ with st.sidebar:
 
     st.divider()
 
+    st.caption("ACADEMIC MINI PROJECT")
     st.caption("Retail Intelligence Copilot")
-    st.caption("Academic Mini Project")
 
-# ==========================================
+
+# ==================================================
 # HEADER
-# ==========================================
+# ==================================================
 
 st.markdown("""
-<div style="
-background:#142B49;
-padding:25px 30px;
-border-radius:12px;
-margin-bottom:20px;
-">
-<h1 style="color:white;margin:0;">
-🛍️ Retail Intelligence Copilot
-</h1>
-<p style="color:#B9D5E5;margin:8px 0 0 0;">
-AI-Powered Retail Analytics & Prompt Engineering Assistant
-</p>
+<div class="main-header">
+    <h1>🛍️ Retail Intelligence Copilot</h1>
+    <p>
+        AI-Powered Retail Analytics & Prompt Engineering Assistant
+    </p>
 </div>
 """, unsafe_allow_html=True)
 
-st.caption(
-    "Explore retail analytics and prompt engineering "
-    "using an illustrative sample dataset."
-)
 
-# ==========================================
-# SAMPLE RETAIL DATA
-# ==========================================
+# ==================================================
+# SAMPLE DATASET
+# ==================================================
 
 data = {
     "Product": [
@@ -146,12 +272,14 @@ data = {
 
 df = pd.DataFrame(data)
 
-# ==========================================
-# COMMON BUSINESS METRICS
-# ==========================================
 
-total_sales = df["Units Sold"].sum()
-total_stock = df["Stock"].sum()
+# ==================================================
+# BUSINESS METRICS
+# ==================================================
+
+total_sales = int(df["Units Sold"].sum())
+total_stock = int(df["Stock"].sum())
+total_products = len(df)
 
 best_seller = df.loc[df["Units Sold"].idxmax()]
 lowest_stock = df.loc[df["Stock"].idxmin()]
@@ -159,14 +287,16 @@ lowest_stock = df.loc[df["Stock"].idxmin()]
 average_sales = df["Units Sold"].mean()
 
 stock_ratio = (
-    total_stock / total_sales
-) * 100 if total_sales else 0
+    total_stock / total_sales * 100
+    if total_sales else 0
+)
 
 low_stock_products = df[df["Stock"] <= 5]
 
-# ==========================================
+
+# ==================================================
 # PROMPT TECHNIQUES
-# ==========================================
+# ==================================================
 
 techniques = [
     "Zero-Shot",
@@ -194,13 +324,15 @@ tasks = [
     "Business Insights"
 ]
 
-# ==========================================
+
+# ==================================================
 # DEMO RESPONSE FUNCTION
-# ==========================================
+# ==================================================
 
 def demo_technique_response(technique, task, user_input):
 
     examples = {
+
         "Zero-Shot":
             f"Task: {task}. Analyze the retail information and identify business trends, findings and recommendations.",
 
@@ -253,13 +385,15 @@ def demo_technique_response(technique, task, user_input):
         f"Retail Information:\n{user_input}"
     )
 
-# ==========================================
+
+# ==================================================
 # GEMINI RESPONSE FUNCTION
-# ==========================================
+# ==================================================
 
 def get_response(technique, task, user_input):
 
     if mode == "Demo Mode":
+
         return demo_technique_response(
             technique,
             task,
@@ -267,6 +401,7 @@ def get_response(technique, task, user_input):
         )
 
     if not api_key:
+
         raise ValueError("Please enter your Gemini API key.")
 
     prompt = generate_prompt(
@@ -282,65 +417,95 @@ def get_response(technique, task, user_input):
     )
 
     if not response.text:
+
         raise ValueError("Gemini returned an empty response.")
 
     return response.text
 
-# ==========================================
-# PAGE 1: RETAIL DASHBOARD
-# ==========================================
+
+# ==================================================
+# PAGE 1: DASHBOARD
+# ==================================================
 
 if page == "Dashboard":
 
-    st.markdown(
-        "<h2 style='color:#142B49;'>📊 Retail Data Dashboard</h2>",
-        unsafe_allow_html=True
-    )
+    st.markdown("""
+    <div class="section-label">OVERVIEW</div>
+    <div class="section-title">📊 Retail Dashboard</div>
+    <div class="section-description">
+        Monitor sales performance, inventory and business insights.
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.write("Overview of retail sales and inventory performance.")
+    # KPI CARDS
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.metric("📈 Total Units Sold", f"{total_sales:,}")
+
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-title">📈 TOTAL UNITS SOLD</div>
+            <div class="metric-value">{total_sales:,}</div>
+            <div class="metric-note">Across all products</div>
+        </div>
+        """, unsafe_allow_html=True)
 
     with col2:
-        st.metric("📦 Available Stock", f"{total_stock:,}")
+
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-title">📦 AVAILABLE STOCK</div>
+            <div class="metric-value">{total_stock:,}</div>
+            <div class="metric-note">Current inventory units</div>
+        </div>
+        """, unsafe_allow_html=True)
 
     with col3:
-        st.metric("🛒 Total Products", len(df))
+
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-title">🛒 TOTAL PRODUCTS</div>
+            <div class="metric-value">{total_products}</div>
+            <div class="metric-note">Products tracked</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.write("")
+
+    # CHARTS
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        st.markdown("### 📈 Product Sales")
+
+        st.bar_chart(
+            df,
+            x="Product",
+            y="Units Sold",
+            x_label="Product",
+            y_label="Units Sold"
+        )
+
+    with col2:
+
+        st.markdown("### 📦 Stock Availability")
+
+        st.bar_chart(
+            df,
+            x="Product",
+            y="Stock",
+            x_label="Product",
+            y_label="Available Stock"
+        )
 
     st.divider()
 
-    # SALES CHART
+    # INVENTORY
 
-    st.subheader("📈 Product Sales Analysis")
-
-    st.bar_chart(
-        df,
-        x="Product",
-        y="Units Sold",
-        x_label="Product",
-        y_label="Units Sold"
-    )
-
-    # STOCK CHART
-
-    st.subheader("📦 Stock Availability Analysis")
-
-    st.bar_chart(
-        df,
-        x="Product",
-        y="Stock",
-        x_label="Product",
-        y_label="Available Stock"
-    )
-
-    st.divider()
-
-    # INVENTORY TABLE
-
-    st.subheader("📋 Inventory Management")
+    st.markdown("### 📋 Inventory Management")
 
     inventory = df.copy()
 
@@ -355,21 +520,25 @@ if page == "Dashboard":
     )
 
     st.caption(
-        "Products with stock of 5 units or less are classified as Low Stock."
+        "Low-stock products are identified using a threshold of 5 units."
     )
 
     st.divider()
 
     # BUSINESS INSIGHTS
 
-    st.markdown(
-        "<h2 style='color:#142B49;'>💡 Smart Business Insights</h2>",
-        unsafe_allow_html=True
-    )
+    st.markdown("""
+    <div class="section-label">ANALYTICS</div>
+    <div class="section-title">💡 Smart Business Insights</div>
+    <div class="section-description">
+        Automatically calculated observations from the sample dataset.
+    </div>
+    """, unsafe_allow_html=True)
 
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
+
         st.metric(
             "🏆 Best Seller",
             best_seller["Product"],
@@ -377,6 +546,7 @@ if page == "Dashboard":
         )
 
     with col2:
+
         st.metric(
             "⚠️ Lowest Stock",
             lowest_stock["Product"],
@@ -384,14 +554,16 @@ if page == "Dashboard":
         )
 
     with col3:
+
         st.metric(
             "📊 Average Sales",
-            f"{average_sales:.1f}"
+            f"{average_sales:.1f} units"
         )
 
     with col4:
+
         st.metric(
-            "📦 Stock-to-Sales Ratio",
+            "📦 Stock-to-Sales",
             f"{stock_ratio:.1f}%"
         )
 
@@ -420,24 +592,23 @@ if page == "Dashboard":
         )
 
     st.caption(
-        "Insights are automatically calculated from the illustrative sample dataset."
+        "All metrics and observations are based on illustrative sample data."
     )
 
-# ==========================================
+
+# ==================================================
 # PAGE 2: PRODUCT ANALYSIS
-# ==========================================
+# ==================================================
 
 elif page == "Product Analysis":
 
-    st.markdown(
-        "<h2 style='color:#142B49;'>🔎 Interactive Product Analysis</h2>",
-        unsafe_allow_html=True
-    )
-
-    st.write(
-        "Select a product to explore its sales performance "
-        "and current inventory."
-    )
+    st.markdown("""
+    <div class="section-label">PRODUCT INTELLIGENCE</div>
+    <div class="section-title">🔎 Product Analysis</div>
+    <div class="section-description">
+        Explore individual product sales and inventory performance.
+    </div>
+    """, unsafe_allow_html=True)
 
     selected_product = st.selectbox(
         "Choose a Product",
@@ -451,30 +622,36 @@ elif page == "Product Analysis":
     col1, col2, col3 = st.columns(3)
 
     with col1:
+
         st.metric(
-            "Units Sold",
+            "📈 Units Sold",
             int(product_data["Units Sold"])
         )
 
     with col2:
+
         st.metric(
-            "Available Stock",
+            "📦 Available Stock",
             int(product_data["Stock"])
         )
 
     with col3:
+
         st.metric(
-            "Stock Status",
+            "📋 Stock Status",
             "Low Stock" if product_data["Stock"] <= 5
             else "Available"
         )
 
     st.divider()
 
-    st.subheader("📊 Product Sales and Stock")
+    st.subheader("📊 Product Performance")
 
     product_chart = pd.DataFrame({
-        "Category": ["Units Sold", "Available Stock"],
+        "Category": [
+            "Units Sold",
+            "Available Stock"
+        ],
         "Quantity": [
             int(product_data["Units Sold"]),
             int(product_data["Stock"])
@@ -487,13 +664,17 @@ elif page == "Product Analysis":
         y="Quantity"
     )
 
+    st.divider()
+
     st.subheader("📌 Product Insights")
 
-    st.write(
-        f"**{selected_product}** has sold "
-        f"**{product_data['Units Sold']} units** "
-        f"and currently has **{product_data['Stock']} units** in stock."
-    )
+    st.markdown(f"""
+    <div class="info-card">
+        <h3 style="color:#142B49;">{selected_product}</h3>
+        <p>Units sold: <b>{int(product_data["Units Sold"])}</b></p>
+        <p>Available stock: <b>{int(product_data["Stock"])}</b></p>
+    </div>
+    """, unsafe_allow_html=True)
 
     if product_data["Stock"] <= 5:
 
@@ -507,28 +688,27 @@ elif page == "Product Analysis":
             "Current stock is above the low-stock threshold."
         )
 
-# ==========================================
+
+# ==================================================
 # PAGE 3: PROMPT ASSISTANT
-# ==========================================
+# ==================================================
 
 elif page == "Prompt Assistant":
 
-    st.markdown(
-        "<h2 style='color:#142B49;'>🤖 AI Prompt Engineering Assistant</h2>",
-        unsafe_allow_html=True
-    )
-
-    st.write(
-        "Explore different prompt engineering techniques "
-        "using retail business scenarios."
-    )
+    st.markdown("""
+    <div class="section-label">ARTIFICIAL INTELLIGENCE</div>
+    <div class="section-title">🤖 Prompt Engineering Assistant</div>
+    <div class="section-description">
+        Generate retail-focused prompts using different techniques.
+    </div>
+    """, unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
 
     with col1:
 
         technique = st.selectbox(
-            "Select Prompt Engineering Technique",
+            "Select Prompt Technique",
             techniques
         )
 
@@ -584,10 +764,10 @@ Monitor       15            2
 
                     st.info(
                         "Demo Mode: This is a predefined illustrative "
-                        "sample, not a live AI-generated answer."
+                        "sample, not a live AI-generated response."
                     )
 
-                st.subheader("📋 AI Generated Response")
+                st.markdown("### 📋 Generated Response")
 
                 st.markdown(result)
 
@@ -608,21 +788,20 @@ Monitor       15            2
 
                 st.error(f"Something went wrong: {e}")
 
-# ==========================================
+
+# ==================================================
 # PAGE 4: PROMPT COMPARISON
-# ==========================================
+# ==================================================
 
 elif page == "Prompt Comparison":
 
-    st.markdown(
-        "<h2 style='color:#142B49;'>🔍 Prompt Comparison</h2>",
-        unsafe_allow_html=True
-    )
-
-    st.write(
-        "Compare how different prompt engineering techniques "
-        "generate responses for the same retail information."
-    )
+    st.markdown("""
+    <div class="section-label">TECHNIQUE EVALUATION</div>
+    <div class="section-title">🔍 Prompt Comparison</div>
+    <div class="section-description">
+        Compare outputs generated using different prompt techniques.
+    </div>
+    """, unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
 
@@ -650,7 +829,7 @@ elif page == "Prompt Comparison":
     )
 
     comparison_input = st.text_area(
-        "Retail Information for Comparison",
+        "Retail Information",
         value="""Laptop: 25 sold, 5 stock
 Headphones: 60 sold, 10 stock
 Keyboard: 40 sold, 3 stock
@@ -661,7 +840,7 @@ Monitor: 15 sold, 2 stock""",
     )
 
     if st.button(
-        "Compare Prompts",
+        "Compare Prompt Techniques",
         use_container_width=True
     ):
 
@@ -698,27 +877,23 @@ Monitor: 15 sold, 2 stock""",
                 if mode == "Demo Mode":
 
                     st.info(
-                        "Demo Mode: These are illustrative technique "
-                        "examples, not live AI-generated responses."
+                        "Demo Mode: These are illustrative examples, "
+                        "not live AI-generated responses."
                     )
 
-                # DISPLAY RESPONSES
+                st.divider()
 
                 col1, col2 = st.columns(2)
 
                 with col1:
 
                     st.subheader(technique1)
-
                     st.write(response1)
 
                 with col2:
 
                     st.subheader(technique2)
-
                     st.write(response2)
-
-                # WORD COUNT
 
                 words1 = len(response1.split())
                 words2 = len(response2.split())
@@ -744,7 +919,7 @@ Monitor: 15 sold, 2 stock""",
                     hide_index=True
                 )
 
-                st.subheader("📈 Response Word Count Comparison")
+                st.subheader("📈 Word Count Comparison")
 
                 st.bar_chart(
                     comparison,
@@ -755,21 +930,24 @@ Monitor: 15 sold, 2 stock""",
                 )
 
                 st.caption(
-                    "Word counts are calculated from the displayed responses. "
-                    "Response length does not indicate accuracy."
+                    "Word count measures response length, not response accuracy or quality."
                 )
 
             except Exception as e:
 
                 st.error(f"Comparison failed: {e}")
 
-# ==========================================
+
+# ==================================================
 # FOOTER
-# ==========================================
+# ==================================================
 
 st.divider()
 
-st.caption(
-    "Retail Intelligence Copilot | AI-Powered Retail Analytics "
-    "& Prompt Engineering Assistant | Academic Mini Project"
-)
+st.markdown("""
+<div class="footer">
+    <b>Retail Intelligence Copilot</b><br>
+    AI-Powered Retail Analytics & Prompt Engineering Assistant<br>
+    Academic Mini Project | Illustrative Sample Dataset
+</div>
+""", unsafe_allow_html=True)
