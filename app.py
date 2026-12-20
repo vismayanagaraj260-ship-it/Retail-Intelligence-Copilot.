@@ -87,6 +87,80 @@ st.caption(
     "Low-stock products are highlighted by their stock status."
 )
 
+# SMART BUSINESS INSIGHTS
+st.divider()
+st.header("💡 Smart Business Insights")
+
+# Calculate business metrics
+total_sales = df["Units Sold"].sum()
+total_stock = df["Stock"].sum()
+
+best_seller = df.loc[df["Units Sold"].idxmax()]
+lowest_stock = df.loc[df["Stock"].idxmin()]
+
+average_sales = df["Units Sold"].mean()
+stock_ratio = (total_stock / total_sales) * 100 if total_sales else 0
+
+# Display insight cards
+col1, col2, col3, col4 = st.columns(4)
+
+with col1:
+    st.metric(
+        "🏆 Best-Selling Product",
+        best_seller["Product"],
+        f'{best_seller["Units Sold"]} units sold'
+    )
+
+with col2:
+    st.metric(
+        "⚠️ Lowest Stock",
+        lowest_stock["Product"],
+        f'{lowest_stock["Stock"]} units left'
+    )
+
+with col3:
+    st.metric(
+        "📊 Average Sales",
+        f"{average_sales:.1f} units"
+    )
+
+with col4:
+    st.metric(
+        "📦 Stock-to-Sales Ratio",
+        f"{stock_ratio:.1f}%"
+    )
+
+# Automatic business observations
+st.subheader("📌 Key Business Observations")
+
+low_stock_products = df[df["Stock"] <= 5]
+
+st.success(
+    f'{best_seller["Product"]} is the top-selling product '
+    f'with {best_seller["Units Sold"]} units sold.'
+)
+
+st.warning(
+    f'{lowest_stock["Product"]} has the lowest available stock '
+    f'with only {lowest_stock["Stock"]} units.'
+)
+
+if not low_stock_products.empty:
+    priority_product = low_stock_products.loc[
+        low_stock_products["Units Sold"].idxmax()
+    ]
+
+    st.info(
+        f'{priority_product["Product"]} has low stock and '
+        f'{priority_product["Units Sold"]} units sold. '
+        f'Consider reviewing its replenishment priority.'
+    )
+
+st.caption(
+    "Insights are automatically calculated from the illustrative sample dataset."
+)
+
+
 # PROMPT TECHNIQUES
 techniques = [
     "Zero-Shot",
