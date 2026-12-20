@@ -11,8 +11,19 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🛍️ Retail Intelligence Copilot")
-st.subheader("AI-Powered Prompt Engineering Assistant")
+
+st.markdown("""
+<div style="background:#142B49;padding:25px 30px;
+border-radius:12px;margin-bottom:20px;">
+    <h1 style="color:white;margin:0;">
+        🛍️ Retail Intelligence Copilot
+    </h1>
+    <p style="color:#B9D5E5;margin:8px 0 0 0;">
+        AI-Powered Retail Analytics & Prompt Engineering Assistant
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
 
 st.write(
     "Explore different prompt engineering techniques "
@@ -50,18 +61,39 @@ df = pd.DataFrame(data)
 
 # RETAIL DASHBOARD
 st.divider()
-st.header("📊 Retail Data Dashboard")
+
+st.markdown("""
+<div style="background:#142B49;padding:25px 30px;
+border-radius:12px;margin-bottom:20px;">
+    <h1 style="color:white;margin:0;">
+        🛍️ Retail Intelligence Copilot
+    </h1>
+    <p style="color:#B9D5E5;margin:8px 0 0 0;">
+        AI-Powered Retail Analytics & Prompt Engineering Assistant
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
 
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    st.metric("Total Units Sold", int(df["Units Sold"].sum()))
+    st.metric(
+        "📈 Total Units Sold",
+        f"{int(df['Units Sold'].sum()):,}"
+    )
 
 with col2:
-    st.metric("Total Available Stock", int(df["Stock"].sum()))
+    st.metric(
+        "📦 Total Available Stock",
+        f"{int(df['Stock'].sum()):,}"
+    )
 
 with col3:
-    st.metric("Products", len(df))
+    st.metric(
+        "🛒 Total Products",
+        f"{len(df)}"
+    )
 
 # SALES GRAPH
 st.subheader("📈 Product Sales Analysis")
@@ -89,8 +121,10 @@ st.caption(
 
 # SMART BUSINESS INSIGHTS
 st.divider()
-st.header("💡 Smart Business Insights")
-
+st.markdown(
+    "<h2 style='color:#142B49;'>💡 Smart Business Insights</h2>",
+    unsafe_allow_html=True
+)
 # Calculate business metrics
 total_sales = df["Units Sold"].sum()
 total_stock = df["Stock"].sum()
@@ -163,7 +197,10 @@ st.caption(
 
 # INTERACTIVE PRODUCT ANALYSIS
 st.divider()
-st.header("🔎 Interactive Product Analysis")
+st.markdown(
+    "<h2 style='color:#142B49;'>🔎 Interactive Product Analysis</h2>",
+    unsafe_allow_html=True
+)
 
 st.write(
     "Select a product to explore its sales performance "
@@ -249,7 +286,10 @@ tasks = [
 ]
 
 st.divider()
-st.header("🤖 AI Prompt Engineering Assistant")
+st.markdown(
+    "<h2 style='color:#142B49;'>🤖 AI Prompt Engineering Assistant</h2>",
+    unsafe_allow_html=True
+)
 
 col1, col2 = st.columns(2)
 
@@ -408,7 +448,10 @@ if st.button("🚀 Generate AI Response", use_container_width=True):
 
 # PROMPT COMPARISON
 st.divider()
-st.header("🔍 Prompt Comparison")
+st.markdown(
+    "<h2 style='color:#142B49;'>🔍 Prompt Comparison</h2>",
+    unsafe_allow_html=True
+)
 
 st.write(
     "Compare how different prompt engineering techniques "
