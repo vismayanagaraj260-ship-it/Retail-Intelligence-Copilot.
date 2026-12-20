@@ -4,101 +4,336 @@ import pandas as pd
 from google import genai
 from prompt_engine import generate_prompt
 
+# --------------------------------------------------
 # PAGE CONFIGURATION
+# --------------------------------------------------
+
 st.set_page_config(
     page_title="Retail Intelligence Copilot",
     page_icon="🛍️",
     layout="wide"
 )
 
+# --------------------------------------------------
+# PROFESSIONAL NAVY + TEAL THEME
+# --------------------------------------------------
 
 st.markdown("""
-<div style="background:#142B49;padding:25px 30px;
-border-radius:12px;margin-bottom:20px;">
-    <h1 style="color:white;margin:0;">
-        🛍️ Retail Intelligence Copilot
-    </h1>
-    <p style="color:#B9D5E5;margin:8px 0 0 0;">
-        AI-Powered Retail Analytics & Prompt Engineering Assistant
-    </p>
-</div>
+<style>
+
+/* Main page */
+.stApp {
+    background-color: #F4F7FA;
+    color: #172B45;
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    max-width: 1450px;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background-color: #142B49;
+}
+
+[data-testid="stSidebar"] * {
+    color: #FFFFFF !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    color: #FFFFFF !important;
+}
+
+/* Headings */
+h1, h2, h3 {
+    color: #142B49 !important;
+}
+
+/* Main title */
+.main-header {
+    background-color: #142B49;
+    padding: 25px 30px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.main-header h1 {
+    color: #FFFFFF !important;
+    margin: 0;
+    font-size: 34px;
+}
+
+.main-header p {
+    color: #D5E2EF;
+    margin: 8px 0 0 0;
+    font-size: 16px;
+}
+
+/* Metric cards */
+[data-testid="stMetric"] {
+    background-color: #FFFFFF;
+    border: 1px solid #DCE5EE;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 7px rgba(20,43,73,0.05);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #52677E !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #142B49 !important;
+}
+
+/* Buttons */
+.stButton > button {
+    background-color: #16A6A1;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 10px 18px;
+}
+
+.stButton > button:hover {
+    background-color: #118783;
+    color: #FFFFFF;
+}
+
+/* Inputs */
+.stTextInput input,
+.stTextArea textarea,
+.stSelectbox div[data-baseweb="select"] {
+    border-radius: 8px;
+}
+
+/* Tables */
+[data-testid="stDataFrame"] {
+    border: 1px solid #DCE5EE;
+    border-radius: 10px;
+}
+
+/* Information boxes */
+.stAlert {
+    border-radius: 9px;
+}
+
+/* Footer */
+.footer {
+    text-align: center;
+    color: #65788D;
+    font-size: 13px;
+    padding: 20px;
+}
+
+</style>
 """, unsafe_allow_html=True)
 
 
-st.write(
-    "Explore different prompt engineering techniques "
-    "using real-world retail business scenarios."
-)
+# --------------------------------------------------
+# SIDEBAR
+# --------------------------------------------------
 
-st.divider()
+with st.sidebar:
 
-# MODE SELECTION
-mode = st.radio(
-    "Choose Application Mode",
-    ["Demo Mode", "Gemini AI Mode"],
-    horizontal=True
-)
+    st.markdown("""
+    <div style="text-align:center;padding:15px 5px 25px;">
+        <div style="font-size:42px;">🛍️</div>
+        <h2 style="color:white !important;font-size:22px;">
+            Retail Intelligence Copilot
+        </h2>
+        <p style="color:#B9CCDE !important;font-size:12px;">
+            AI-Powered Retail Analytics
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.divider()
+
+    st.markdown("### Application Mode")
+
+    mode = st.radio(
+        "Choose Mode",
+        ["Demo Mode", "Gemini AI Mode"],
+        label_visibility="collapsed"
+    )
+
+    st.divider()
+
+    st.markdown("### Navigation")
+
+    st.markdown("""
+    <div style="line-height:2.4;color:white;">
+        🏠 Home<br>
+        📊 Retail Dashboard<br>
+        💡 Business Insights<br>
+        🔎 Product Analysis<br>
+        🤖 Prompt Engineering<br>
+        📈 Prompt Comparison
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.divider()
+
+    st.markdown("""
+    <div style="background:#203D60;padding:15px;border-radius:10px;
+    text-align:center;">
+        <h3 style="color:white !important;">Smarter Prompts.</h3>
+        <p style="color:#D5E2EF !important;">
+        Smarter Business.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+# --------------------------------------------------
+# API KEY
+# --------------------------------------------------
 
 api_key = ""
 
 if mode == "Gemini AI Mode":
-    api_key = st.text_input(
-        "Enter your Gemini API Key",
+
+    st.sidebar.markdown("### Gemini API")
+
+    api_key = st.sidebar.text_input(
+        "Enter Gemini API Key",
         type="password"
     ).strip()
 
+
+# --------------------------------------------------
+# MAIN HEADER
+# --------------------------------------------------
+
+st.markdown("""
+<div class="main-header">
+    <h1>🛍️ Retail Intelligence Copilot</h1>
+    <p>
+    AI-Powered Retail Analytics & Prompt Engineering Assistant
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+st.write(
+    "Explore retail business data, understand business performance "
+    "and experiment with different prompt engineering techniques."
+)
+
+if mode == "Demo Mode":
+    st.info("You are currently using Demo Mode with illustrative sample data.")
+else:
+    st.success("Gemini AI Mode selected. Enter your API key in the sidebar.")
+
+
+# --------------------------------------------------
 # RETAIL SAMPLE DATA
+# --------------------------------------------------
+
 data = {
     "Product": [
-        "Laptop", "Headphones", "Keyboard",
-        "Mouse", "Monitor"
+        "Laptop",
+        "Headphones",
+        "Keyboard",
+        "Mouse",
+        "Monitor"
     ],
+
     "Units Sold": [25, 60, 40, 75, 15],
+
     "Stock": [5, 10, 3, 20, 2]
 }
 
 df = pd.DataFrame(data)
 
+total_sales = int(df["Units Sold"].sum())
+total_stock = int(df["Stock"].sum())
+total_products = len(df)
+
+best_seller = df.loc[df["Units Sold"].idxmax()]
+lowest_stock = df.loc[df["Stock"].idxmin()]
+
+average_sales = df["Units Sold"].mean()
+
+stock_ratio = (
+    total_stock / total_sales * 100
+    if total_sales > 0 else 0
+)
+
+
+# --------------------------------------------------
 # RETAIL DASHBOARD
+# --------------------------------------------------
+
 st.divider()
 
 st.markdown(
-    "<h2 style='color:#142B49;'>📊 Retail Data Dashboard</h2>",
+    "<h2>📊 Retail Data Dashboard</h2>",
     unsafe_allow_html=True
 )
 
+st.caption("Overview of product sales and inventory performance.")
+
+# KPI CARDS
 
 col1, col2, col3 = st.columns(3)
 
 with col1:
     st.metric(
         "📈 Total Units Sold",
-        f"{int(df['Units Sold'].sum()):,}"
+        f"{total_sales:,}"
     )
 
 with col2:
     st.metric(
         "📦 Total Available Stock",
-        f"{int(df['Stock'].sum()):,}"
+        f"{total_stock:,}"
     )
 
 with col3:
     st.metric(
         "🛒 Total Products",
-        f"{len(df)}"
+        total_products
     )
 
-# SALES GRAPH
-st.subheader("📈 Product Sales Analysis")
 
-st.bar_chart(
-    df.set_index("Product")["Units Sold"],
-    x_label="Product",
-    y_label="Units Sold"
-)
+# --------------------------------------------------
+# SALES AND STOCK GRAPHS
+# --------------------------------------------------
 
-# INVENTORY TABLE
-st.subheader("📦 Inventory Management")
+st.markdown("### Product Performance")
+
+chart1, chart2 = st.columns(2)
+
+with chart1:
+
+    st.markdown("#### 📈 Units Sold by Product")
+
+    st.bar_chart(
+        df.set_index("Product")["Units Sold"],
+        x_label="Product",
+        y_label="Units Sold"
+    )
+
+with chart2:
+
+    st.markdown("#### 📦 Stock Availability by Product")
+
+    st.bar_chart(
+        df.set_index("Product")["Stock"],
+        x_label="Product",
+        y_label="Available Stock"
+    )
+
+
+# --------------------------------------------------
+# INVENTORY MANAGEMENT
+# --------------------------------------------------
+
+st.markdown("### 📦 Inventory Management")
 
 inventory = df.copy()
 
@@ -107,9 +342,9 @@ inventory["Stock Status"] = inventory["Stock"].apply(
 )
 
 st.dataframe(
-    inventory.style
-    .map(
-        lambda x: "background-color: #FCE8E6; color: #B42318; font-weight: bold"
+    inventory.style.map(
+        lambda x:
+        "background-color: #FCE8E6; color: #B42318; font-weight: bold"
         if x == "Low Stock"
         else "background-color: #E4F3ED; color: #16794B; font-weight: bold",
         subset=["Stock Status"]
@@ -119,26 +354,21 @@ st.dataframe(
 )
 
 st.caption(
-    "Low-stock products are highlighted by their stock status."
+    "Products with 5 or fewer available units are classified as Low Stock."
 )
 
+
+# --------------------------------------------------
 # SMART BUSINESS INSIGHTS
+# --------------------------------------------------
+
 st.divider()
+
 st.markdown(
-    "<h2 style='color:#142B49;'>💡 Smart Business Insights</h2>",
+    "<h2>💡 Smart Business Insights</h2>",
     unsafe_allow_html=True
 )
-# Calculate business metrics
-total_sales = df["Units Sold"].sum()
-total_stock = df["Stock"].sum()
 
-best_seller = df.loc[df["Units Sold"].idxmax()]
-lowest_stock = df.loc[df["Stock"].idxmin()]
-
-average_sales = df["Units Sold"].mean()
-stock_ratio = (total_stock / total_sales) * 100 if total_sales else 0
-
-# Display insight cards
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
@@ -167,13 +397,13 @@ with col4:
         f"{stock_ratio:.1f}%"
     )
 
-# Automatic business observations
-st.subheader("📌 Key Business Observations")
+
+st.markdown("### 📌 Key Business Observations")
 
 low_stock_products = df[df["Stock"] <= 5]
 
 st.success(
-    f'{best_seller["Product"]} is the top-selling product '
+    f'{best_seller["Product"]} is the best-selling product '
     f'with {best_seller["Units Sold"]} units sold.'
 )
 
@@ -183,25 +413,30 @@ st.warning(
 )
 
 if not low_stock_products.empty:
-    priority_product = low_stock_products.loc[
-        low_stock_products["Units Sold"].idxmax()
-    ]
 
     st.info(
-        f'{priority_product["Product"]} has low stock and '
-        f'{priority_product["Units Sold"]} units sold. '
-        f'Consider reviewing its replenishment priority.'
+        "Products requiring inventory attention: "
+        + ", ".join(low_stock_products["Product"].tolist())
     )
 
+st.write(
+    "The business can review inventory levels and consider "
+    "replenishment priorities for products with low stock."
+)
+
 st.caption(
-    "Insights are automatically calculated from the illustrative sample dataset."
+    "Business insights are automatically calculated using the illustrative sample dataset."
 )
 
 
+# --------------------------------------------------
 # INTERACTIVE PRODUCT ANALYSIS
+# --------------------------------------------------
+
 st.divider()
+
 st.markdown(
-    "<h2 style='color:#142B49;'>🔎 Interactive Product Analysis</h2>",
+    "<h2>🔎 Interactive Product Analysis</h2>",
     unsafe_allow_html=True
 )
 
@@ -216,7 +451,9 @@ selected_product = st.selectbox(
     key="product_analysis"
 )
 
-product_data = df[df["Product"] == selected_product].iloc[0]
+product_data = df[
+    df["Product"] == selected_product
+].iloc[0]
 
 col1, col2, col3 = st.columns(3)
 
@@ -239,28 +476,32 @@ with col3:
         else "Available"
     )
 
-st.subheader("📌 Product Insights")
+st.markdown("### 📌 Product Insights")
 
 st.write(
     f"**{selected_product}** has sold "
     f"**{product_data['Units Sold']} units** "
-    f"and currently has **{product_data['Stock']} units** "
-    f"in stock."
+    f"and currently has **{product_data['Stock']} units** in stock."
 )
 
 if product_data["Stock"] <= 5:
+
     st.warning(
-        "Inventory attention required: consider reviewing "
+        "Inventory attention required. Consider reviewing "
         "the replenishment priority for this product."
     )
+
 else:
+
     st.success(
         "Current stock is above the low-stock threshold."
     )
 
 
+# --------------------------------------------------
+# PROMPT ENGINEERING TECHNIQUES
+# --------------------------------------------------
 
-# PROMPT TECHNIQUES
 techniques = [
     "Zero-Shot",
     "One-Shot",
@@ -279,7 +520,6 @@ techniques = [
     "Template-Based"
 ]
 
-# RETAIL TASKS
 tasks = [
     "Sales Analysis",
     "Customer Feedback Analysis",
@@ -288,44 +528,15 @@ tasks = [
     "Business Insights"
 ]
 
-st.divider()
-st.markdown(
-    "<h2 style='color:#142B49;'>🤖 AI Prompt Engineering Assistant</h2>",
-    unsafe_allow_html=True
-)
 
-col1, col2 = st.columns(2)
-
-with col1:
-    technique = st.selectbox(
-        "Select Prompt Engineering Technique",
-        techniques
-    )
-
-with col2:
-    task = st.selectbox(
-        "Select Retail Task",
-        tasks
-    )
-
-default_data = """Product       Units Sold    Stock
-Laptop        25            5
-Headphones    60            10
-Keyboard      40            3
-Mouse         75            20
-Monitor       15            2
-"""
-
-user_input = st.text_area(
-    "Enter Retail Data or Your Question",
-    value=default_data,
-    height=180
-)
-
+# --------------------------------------------------
+# DEMO RESPONSE FUNCTION
+# --------------------------------------------------
 
 def demo_technique_response(technique, task, user_input):
 
     examples = {
+
         "Zero-Shot":
             f"Task: {task}. Analyze the retail information and identify the main business trends, important findings and recommended actions.",
 
@@ -379,43 +590,102 @@ def demo_technique_response(technique, task, user_input):
     )
 
 
+# --------------------------------------------------
+# RESPONSE GENERATION FUNCTION
+# --------------------------------------------------
 
 def get_response(technique, task, user_input):
-    """Return a demo sample or a live Gemini response."""
-    if mode == "Demo Mode":
-        return demo_technique_response(technique, task, user_input)
 
-    if not api_key:
-        raise ValueError("Please enter your Gemini API key.")
+    if mode == "Demo Mode":
+
+        return demo_technique_response(
+            technique,
+            task,
+            user_input
+        )
 
     prompt = generate_prompt(
         technique,
-        f"Retail task: {task}\\n\\n{user_input}"
+        f"Retail Task: {task}\n\n{user_input}"
     )
 
     client = genai.Client(api_key=api_key)
+
     response = client.models.generate_content(
         model="gemini-3.6-flash",
         contents=prompt
     )
 
-    if not response.text:
-        raise ValueError("Gemini returned an empty response. Please try again.")
-
     return response.text
 
-# GENERATE AI RESPONSE
-if st.button("🚀 Generate AI Response", use_container_width=True):
+
+# --------------------------------------------------
+# AI PROMPT ENGINEERING ASSISTANT
+# --------------------------------------------------
+
+st.divider()
+
+st.markdown(
+    "<h2>🤖 AI Prompt Engineering Assistant</h2>",
+    unsafe_allow_html=True
+)
+
+st.write(
+    "Experiment with 15 prompt engineering techniques "
+    "across different retail business scenarios."
+)
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    technique = st.selectbox(
+        "Select Prompt Engineering Technique",
+        techniques
+    )
+
+with col2:
+
+    task = st.selectbox(
+        "Select Retail Task",
+        tasks
+    )
+
+
+default_data = """Product       Units Sold    Stock
+Laptop        25            5
+Headphones    60            10
+Keyboard      40            3
+Mouse         75            20
+Monitor       15            2
+"""
+
+user_input = st.text_area(
+    "Enter Retail Data or Your Question",
+    value=default_data,
+    height=180
+)
+
+
+if st.button(
+    "🚀 Generate AI Response",
+    use_container_width=True
+):
 
     if not user_input.strip():
+
         st.warning("Please enter retail information.")
 
     elif mode == "Gemini AI Mode" and not api_key:
+
         st.warning("Please enter your Gemini API key.")
 
     else:
+
         try:
+
             with st.spinner("Generating response..."):
+
                 result = get_response(
                     technique,
                     task,
@@ -425,12 +695,14 @@ if st.button("🚀 Generate AI Response", use_container_width=True):
             st.success("Response generated successfully!")
 
             if mode == "Demo Mode":
+
                 st.info(
-                    "Demo Mode: This is a predefined sample response, "
-                    "not a live AI-generated answer."
+                    "Demo Mode: This is a predefined illustrative "
+                    "technique example, not a live AI-generated answer."
                 )
 
-            st.subheader("📋 AI Generated Response")
+            st.markdown("### 📋 AI Generated Response")
+
             st.markdown(result)
 
             prompt = generate_prompt(
@@ -439,31 +711,38 @@ if st.button("🚀 Generate AI Response", use_container_width=True):
             )
 
             with st.expander("View Generated Prompt"):
+
                 st.code(prompt)
 
             with st.expander("View Selected Technique"):
+
                 st.write(technique)
 
         except Exception as e:
+
             st.error(f"Something went wrong: {e}")
 
 
-
+# --------------------------------------------------
 # PROMPT COMPARISON
+# --------------------------------------------------
+
 st.divider()
+
 st.markdown(
-    "<h2 style='color:#142B49;'>🔍 Prompt Comparison</h2>",
+    "<h2>🔍 Prompt Comparison</h2>",
     unsafe_allow_html=True
 )
 
 st.write(
-    "Compare how different prompt engineering techniques "
+    "Compare how two different prompt engineering techniques "
     "generate responses for the same retail information."
 )
 
 col1, col2 = st.columns(2)
 
 with col1:
+
     technique1 = st.selectbox(
         "First Technique",
         techniques,
@@ -471,6 +750,7 @@ with col1:
     )
 
 with col2:
+
     technique2 = st.selectbox(
         "Second Technique",
         techniques,
@@ -478,67 +758,92 @@ with col2:
         key="technique2"
     )
 
-if st.button("Compare Prompts", use_container_width=True):
+
+if st.button(
+    "📊 Compare Prompts",
+    use_container_width=True
+):
 
     if not user_input.strip():
+
         st.warning("Please enter retail information.")
 
     elif technique1 == technique2:
+
         st.warning("Please select two different techniques.")
 
     elif mode == "Gemini AI Mode" and not api_key:
+
         st.warning("Please enter your Gemini API key.")
 
     else:
+
         try:
+
             with st.spinner("Comparing prompt techniques..."):
 
-                if mode == "Demo Mode":
-                    response1 = demo_technique_response(
-                        technique1, task, user_input
-                    )
+                response1 = get_response(
+                    technique1,
+                    task,
+                    user_input
+                )
 
-                    response2 = demo_technique_response(
-                        technique2, task, user_input
-                    )
+                response2 = get_response(
+                    technique2,
+                    task,
+                    user_input
+                )
 
-                    st.info(
-                        "Demo Mode: These are illustrative technique "
-                        "examples, not live AI-generated responses."
-                    )
+            if mode == "Demo Mode":
 
-                else:
-                    response1 = get_response(
-                        technique1, task, user_input
-                    )
-
-                    response2 = get_response(
-                        technique2, task, user_input
-                    )
+                st.info(
+                    "Demo Mode: These are illustrative technique "
+                    "examples, not live AI-generated responses."
+                )
 
             # DISPLAY RESPONSES
+
             col1, col2 = st.columns(2)
 
             with col1:
-                st.subheader(technique1)
+
+                st.markdown(f"### {technique1}")
+
                 st.write(response1)
 
             with col2:
-                st.subheader(technique2)
+
+                st.markdown(f"### {technique2}")
+
                 st.write(response2)
 
+
             # WORD COUNT
+
             words1 = len(response1.split())
+
             words2 = len(response2.split())
 
+
             # COMPARISON TABLE
+
             comparison = pd.DataFrame({
-                "Prompt Technique": [technique1, technique2],
-                "Response Word Count": [words1, words2]
+
+                "Prompt Technique": [
+                    technique1,
+                    technique2
+                ],
+
+                "Response Word Count": [
+                    words1,
+                    words2
+                ]
+
             })
 
             st.divider()
-            st.subheader("📊 Comparison Summary")
+
+            st.markdown("### 📊 Comparison Summary")
 
             st.dataframe(
                 comparison,
@@ -546,8 +851,10 @@ if st.button("Compare Prompts", use_container_width=True):
                 hide_index=True
             )
 
-            # DYNAMIC GRAPH
-            st.subheader("📈 Response Word Count Comparison")
+
+            # COMPARISON GRAPH
+
+            st.markdown("### 📈 Response Word Count Comparison")
 
             st.bar_chart(
                 comparison.set_index("Prompt Technique"),
@@ -556,17 +863,59 @@ if st.button("Compare Prompts", use_container_width=True):
             )
 
             st.caption(
-                "Word counts are calculated from the two displayed "
-                "responses. Response length does not indicate accuracy."
+                "Word counts are calculated from the displayed responses. "
+                "Response length does not indicate accuracy or quality."
             )
 
         except Exception as e:
+
             st.error(f"Comparison failed: {e}")
 
 
+# --------------------------------------------------
+# ABOUT SECTION
+# --------------------------------------------------
 
 st.divider()
 
-st.caption(
-    "Retail Intelligence Copilot | Prompt Engineering Mini Project"
-)
+with st.expander("ℹ️ About Retail Intelligence Copilot"):
+
+    st.markdown("""
+    **Retail Intelligence Copilot** is an AI-powered retail
+    analytics and prompt engineering mini-project.
+
+    **Main Features**
+
+    - Retail sales and inventory dashboard
+    - Automatic business insights
+    - Interactive product analysis
+    - 15 prompt engineering techniques
+    - Demo Mode and Gemini AI Mode
+    - Prompt comparison
+
+    **Technologies Used**
+
+    - Python
+    - Streamlit
+    - Pandas
+    - Google Gemini API
+
+    **Dataset**
+
+    This project uses illustrative sample retail data
+    for demonstration and analysis.
+    """)
+
+
+# --------------------------------------------------
+# FOOTER
+# --------------------------------------------------
+
+st.markdown("""
+<div class="footer">
+    <hr>
+    <p><b>Retail Intelligence Copilot</b></p>
+    <p>AI-Powered Retail Analytics & Prompt Engineering Assistant</p>
+    <p>Academic Mini Project | Python • Streamlit • Pandas • Gemini AI</p>
+</div>
+""", unsafe_allow_html=True)
