@@ -312,21 +312,25 @@ with chart1:
 
     st.markdown("#### 📈 Units Sold by Product")
 
-    st.bar_chart(
-        df.set_index("Product")["Units Sold"],
-        x_label="Product",
-        y_label="Units Sold"
-    )
+   st.bar_chart(
+    df,
+    x="Product",
+    y="Units Sold",
+    x_label="Product",
+    y_label="Units Sold"
+)
 
 with chart2:
 
     st.markdown("#### 📦 Stock Availability by Product")
 
     st.bar_chart(
-        df.set_index("Product")["Stock"],
-        x_label="Product",
-        y_label="Available Stock"
-    )
+    df,
+    x="Product",
+    y="Stock",
+    x_label="Product",
+    y_label="Available Stock"
+)
 
 
 # --------------------------------------------------
