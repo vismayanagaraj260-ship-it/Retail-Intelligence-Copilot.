@@ -113,7 +113,17 @@ inventory["Stock Status"] = inventory["Stock"].apply(
     lambda x: "Low Stock" if x <= 5 else "Available"
 )
 
-st.dataframe(inventory, use_container_width=True)
+st.dataframe(
+    inventory.style
+    .map(
+        lambda x: "background-color: #FCE8E6; color: #B42318; font-weight: bold"
+        if x == "Low Stock"
+        else "background-color: #E4F3ED; color: #16794B; font-weight: bold",
+        subset=["Stock Status"]
+    ),
+    use_container_width=True,
+    hide_index=True
+)
 
 st.caption(
     "Low-stock products are highlighted by their stock status."
