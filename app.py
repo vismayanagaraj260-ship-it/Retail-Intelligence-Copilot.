@@ -62,17 +62,10 @@ df = pd.DataFrame(data)
 # RETAIL DASHBOARD
 st.divider()
 
-st.markdown("""
-<div style="background:#142B49;padding:25px 30px;
-border-radius:12px;margin-bottom:20px;">
-    <h1 style="color:white;margin:0;">
-        🛍️ Retail Intelligence Copilot
-    </h1>
-    <p style="color:#B9D5E5;margin:8px 0 0 0;">
-        AI-Powered Retail Analytics & Prompt Engineering Assistant
-    </p>
-</div>
-""", unsafe_allow_html=True)
+st.markdown(
+    "<h2 style='color:#142B49;'>📊 Retail Data Dashboard</h2>",
+    unsafe_allow_html=True
+)
 
 
 col1, col2, col3 = st.columns(3)
